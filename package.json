@@ -1,0 +1,71 @@
+{
+  "name": "walletpay",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "start": "ts-node src/server.ts",
+    "dev": "nodemon --watch 'src/**/*.ts' --exec 'ts-node' src/server.ts",
+    "build": "tsc",
+    "typeorm": "typeorm-ts-node-commonjs",
+    "create-db-schema": "ts-node src/config/create-schema.ts",
+    "create-env": "ts-node src/config/create-env.ts",
+    "migrate-up": "npx typeorm-ts-node-commonjs migration:run -d ./src/database/connections/typeorm.ts",
+    "migrate-up-prod": "npx typeorm-ts-node-commonjs migration:run -d dist/database/connections/typeorm.js",
+    "migrate-revert": "npx typeorm-ts-node-commonjs migration:revert -d ./src/database/connections/typeorm.ts",
+    "migrate-create": "npx typeorm-ts-node-commonjs migration:create ./src/database/migrations/$npm_config_name",
+    "migrate-generate": "npx typeorm-ts-node-commonjs migration:generate ./src/database/migrations/$npm_config_name -d ./src/database/connections/typeorm.ts",
+    "db-seed-create": "ts-node ./node_modules/typeorm-extension/bin/cli.cjs seed:create -r ./src/database/seeders --name",
+    "db-seed-prod": "node ./node_modules/typeorm-extension/bin/cli.cjs seed:run -d dist/database/connections/typeorm.js",
+    "db-seed-all": "ts-node ./node_modules/typeorm-extension/bin/cli.cjs seed:run -d ./src/database/connections/typeorm.ts",
+    "test": "jest --detectOpenHandles --force-exit",
+    "sentry:sourcemaps": "sentry-cli sourcemaps inject --org max --project maxone-ticket-service ./dist && sentry-cli sourcemaps upload --org max --project maxone-ticket-service ./dist"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/chizobaebuka/WalletPay.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/chizobaebuka/WalletPay/issues"
+  },
+  "homepage": "https://github.com/chizobaebuka/WalletPay#readme",
+  "dependencies": {
+    "axios": "^1.13.2",
+    "bcryptjs": "^3.0.3",
+    "bullmq": "^5.66.3",
+    "cors": "^2.8.5",
+    "dotenv": "^17.2.3",
+    "express": "^5.2.1",
+    "express-rate-limit": "^8.2.1",
+    "helmet": "^8.1.0",
+    "ioredis": "^5.8.2",
+    "joi": "^18.0.2",
+    "jsonwebtoken": "^9.0.3",
+    "module-alias": "^2.2.3",
+    "pg": "^8.16.3",
+    "reflect-metadata": "^0.2.2",
+    "socket.io": "^4.8.3",
+    "swagger-jsdoc": "^6.2.8",
+    "swagger-ui-express": "^5.0.1",
+    "tsoa": "^7.0.0-alpha.0",
+    "typeorm": "^0.3.28",
+    "typeorm-extension": "^3.7.3",
+    "winston": "^3.19.0"
+  },
+  "devDependencies": {
+    "@types/bcryptjs": "^2.4.6",
+    "@types/cors": "^2.8.19",
+    "@types/express": "^5.0.6",
+    "@types/jsonwebtoken": "^9.0.10",
+    "@types/node": "^25.0.3",
+    "@types/swagger-jsdoc": "^6.0.4",
+    "@types/swagger-ui-express": "^4.1.8",
+    "nodemon": "^3.1.11",
+    "ts-node": "^10.9.2",
+    "tsconfig-paths": "^4.2.0",
+    "typescript": "^5.9.3"
+  }
+}
