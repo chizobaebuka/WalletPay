@@ -2,8 +2,8 @@ import { Queue } from 'bullmq';
 import config from '../../config/env';
 
 const connection = {
-    host: config.redisHost,
-    port: config.redisPort,
+    host: config.redis.host,
+    port: config.redis.port,
 };
 
 // Define Queues

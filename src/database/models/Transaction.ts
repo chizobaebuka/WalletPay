@@ -1,6 +1,7 @@
 import { Entity, Column, ManyToOne, JoinColumn } from 'typeorm';
 import { BaseEntity } from './BaseEntity';
 import { Wallet } from './Wallet';
+import { decimalTransformer } from './transformers';
 
 export enum TransactionType {
     CREDIT = 'credit',
@@ -22,7 +23,7 @@ export class Transaction extends BaseEntity {
     @Column()
     wallet_id!: string;
 
-    @Column({ type: 'decimal', precision: 20, scale: 2 })
+    @Column({ type: 'decimal', precision: 20, scale: 2, transformer: decimalTransformer })
     amount!: number;
 
     @Column({ type: 'enum', enum: TransactionType })

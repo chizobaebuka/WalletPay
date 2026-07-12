@@ -2,7 +2,7 @@ import typeorm from "../database/connections/typeorm";
 import config from "./env";
 
 async function createSchema() {
-    const schemaName = config.DATABASE_SCHEMA as string;
+    const schemaName = config.db.schema;
     if (!schemaName) {
         console.log("No DATABASE_SCHEMA defined in environment.");
         return;

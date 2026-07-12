@@ -1,9 +1,10 @@
 import { Order, OrderStatus } from '@/database/models/Order';
 import { OrderItem } from '@/database/models/OrderItem';
 import { Product } from '@/database/models/Product';
-import { WalletService } from '../wallet/wallet.service';
+import { WalletService } from '@/services/wallet/wallet.service';
 import typeorm from '@/config/database';
 import { IServiceResponse } from '@/interfaces';
+import { Helper } from '@/shared/utils';
 
 export class OrderService {
     static async createOrder(userId: string, items: { productId: string, quantity: number }[], idempotencyKey: string): Promise<IServiceResponse> {
@@ -16,12 +17,15 @@ export class OrderService {
                 const orderItems: OrderItem[] = [];
 
                 for (const item of items) {
-                    const product = await manager.findOne(Product, { where: { id: item.productId } });
+                    // Lock each product row for the duration of the transaction so two
+                    // concurrent orders for the last unit of stock can't both read the
+                    // same stock_quantity, both pass the check, and oversell it.
+                    const product = await manager.findOne(Product, { where: { id: item.productId }, lock: { mode: 'pessimistic_write' } });
                     if (!product || product.stock_quantity < item.quantity) {
                         throw new Error(`Product ${item.productId} unavailable or out of stock`);
                     }
 
-                    totalAmount += Number(product.price) * item.quantity;
+                    totalAmount = Helper.roundMoney(totalAmount + product.price * item.quantity);
 
                     const orderItem = manager.create(OrderItem, {
                         product_id: product.id,
@@ -48,10 +52,21 @@ export class OrderService {
                     await manager.save(item);
                 }
 
-                const paymentResult = await WalletService.transfer(userId, 'SYSTEM_MARKETPLACE', totalAmount, `ORDER-${savedOrder.id}`);
-                if (!paymentResult.success) {
-                    throw new Error(paymentResult.message || 'Payment failed');
-                }
+                // Pay for the order from within this same DB transaction, via the
+                // wallet service's shared debit primitive, so stock/order changes and
+                // payment succeed or roll back together. (Previously this called out
+                // to WalletService.transfer with a 'SYSTEM_MARKETPLACE' counterparty
+                // wallet that never existed, which meant every order unconditionally
+                // failed at checkout, and did so in its own separate transaction that
+                // could have left a payment committed with no order to show for it.)
+                const paymentResult = await WalletService.debitWallet(
+                    userId,
+                    totalAmount,
+                    `ORDER-${savedOrder.id}`,
+                    `Payment for order ${savedOrder.id}`,
+                    manager,
+                );
+                if (!paymentResult.success) throw new Error(paymentResult.message || 'Payment failed');
 
                 savedOrder.status = OrderStatus.PAID;
                 await manager.save(savedOrder);

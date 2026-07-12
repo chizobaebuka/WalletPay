@@ -1,29 +1,16 @@
-import { IRequest, IResponse } from '@/interfaces';
 import { UserService } from '@/services/user/user.service';
 import { ApiResponse } from '@/shared/utils/api-response';
+import { asyncHandler } from '@/shared/utils/async-handler';
+import { IRequest, IResponse } from '@/interfaces';
 
 export class UserController {
-    static async getProfile(req: IRequest, res: IResponse) {
-        try {
-            const result = await UserService.getProfile(req.user.id);
-            if (result.success) {
-                return ApiResponse.success(res, result.message, result.data);
-            }
-            return ApiResponse.error(res, result.message, result.error, result.statusCode);
-        } catch (error: any) {
-            return ApiResponse.error(res, error.message);
-        }
-    }
+    static getProfile = asyncHandler(async (req: IRequest, res: IResponse) => {
+        const result = await UserService.getProfile(req.user.id);
+        return ApiResponse.fromResult(res, result);
+    });
 
-    static async updateKYC(req: IRequest, res: IResponse) {
-        try {
-            const result = await UserService.updateKYC(req.user.id, req.body);
-            if (result.success) {
-                return ApiResponse.success(res, result.message, result.data);
-            }
-            return ApiResponse.error(res, result.message, result.error, result.statusCode);
-        } catch (error: any) {
-            return ApiResponse.error(res, error.message);
-        }
-    }
+    static updateKYC = asyncHandler(async (req: IRequest, res: IResponse) => {
+        const result = await UserService.updateKYC(req.user.id, req.body);
+        return ApiResponse.fromResult(res, result);
+    });
 }

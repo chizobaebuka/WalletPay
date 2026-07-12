@@ -20,16 +20,16 @@ export class Helper {
                 email: user.email,
                 roles: user.roles?.map((r: any) => typeof r === 'string' ? r : r.name) || []
             },
-            config.jwtSecret,
-            { expiresIn: config.jwtExpiration as any }
+            config.jwt.secret,
+            { expiresIn: config.jwt.expiration as any }
         );
     }
 
     static generateRefreshToken(user: User): string {
         return jwt.sign(
             { id: user.id },
-            config.jwtRefreshSecret,
-            { expiresIn: config.jwtRefreshExpiration as any }
+            config.jwt.refreshSecret,
+            { expiresIn: config.jwt.refreshExpiration as any }
         );
     }
 
@@ -40,5 +40,14 @@ export class Helper {
             errors[key] = detail.message.replace(/"/g, '');
         });
         return errors;
+    }
+
+    // Money arithmetic in JS floating point can drift (e.g. 19.99 * 100 !== 1999
+    // exactly), which matters when the result is sent to a payment provider as an
+    // integer minor-unit amount, or accumulated across several order line items.
+    // Round to 2 decimal places (the scale every money column uses) after any
+    // arithmetic on a monetary value.
+    static roundMoney(amount: number): number {
+        return Math.round((amount + Number.EPSILON) * 100) / 100;
     }
 }

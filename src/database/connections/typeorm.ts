@@ -4,13 +4,17 @@ import path from "path";
 import config from "../../config/env";
 import { SeederOptions } from "typeorm-extension";
 
-const { STARTED, dialect, NODE_ENV, DATABASE_SCHEMA, ...options } = config;
-
-const isStarted = STARTED === 'true';
+const isStarted = config.started === 'true';
 
 const dataSourceOptions: DataSourceOptions & SeederOptions = {
-    ...options,
-    type: dialect as any,
+    type: config.db.dialect as any,
+    host: config.db.host,
+    port: config.db.port,
+    username: config.db.username,
+    password: config.db.password,
+    database: config.db.database,
+    // Postgres connection pool size — see the DB_POOL_MAX comment in config/env.ts.
+    extra: { max: config.db.poolMax },
     entities: [
         path.resolve(
             __dirname,

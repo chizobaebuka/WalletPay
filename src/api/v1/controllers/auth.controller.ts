@@ -1,44 +1,23 @@
-import { Request, Response } from 'express';
 import { AuthService } from '@/services/auth/auth.service';
 import { ApiResponse } from '@/shared/utils/api-response';
+import { asyncHandler } from '@/shared/utils/async-handler';
 import { IRequest, IResponse } from '@/interfaces';
 
 export class AuthController {
-    static async signup(req: IRequest, res: IResponse) {
-        try {
-            const result = await AuthService.signup(req.body);
-            if (result.success) {
-                return ApiResponse.success(res, result.message, result.data, 201);
-            }
-            return ApiResponse.error(res, result.message, result.error, result.statusCode);
-        } catch (error: any) {
-            return ApiResponse.error(res, error.message);
-        }
-    }
+    static signup = asyncHandler(async (req: IRequest, res: IResponse) => {
+        const result = await AuthService.signup(req.body);
+        return ApiResponse.fromResult(res, result, 201);
+    });
 
-    static async login(req: IRequest, res: IResponse) {
-        try {
-            const { email, password } = req.body;
-            const result = await AuthService.login(email, password);
-            if (result.success) {
-                return ApiResponse.success(res, result.message, result.data);
-            }
-            return ApiResponse.error(res, result.message, result.error, result.statusCode);
-        } catch (error: any) {
-            return ApiResponse.error(res, error.message, null, 401);
-        }
-    }
+    static login = asyncHandler(async (req: IRequest, res: IResponse) => {
+        const { email, password } = req.body;
+        const result = await AuthService.login(email, password);
+        return ApiResponse.fromResult(res, result);
+    });
 
-    static async refreshToken(req: IRequest, res: IResponse) {
-        try {
-            const { refreshToken } = req.body;
-            const result = await AuthService.rotateRefreshToken(refreshToken);
-            if (result.success) {
-                return ApiResponse.success(res, result.message, result.data);
-            }
-            return ApiResponse.error(res, result.message, result.error, result.statusCode);
-        } catch (error: any) {
-            return ApiResponse.error(res, error.message, null, 401);
-        }
-    }
+    static refreshToken = asyncHandler(async (req: IRequest, res: IResponse) => {
+        const { refreshToken } = req.body;
+        const result = await AuthService.rotateRefreshToken(refreshToken);
+        return ApiResponse.fromResult(res, result);
+    });
 }

@@ -1,23 +1,25 @@
 import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
-import rateLimit from 'express-rate-limit';
+import swaggerUi from 'swagger-ui-express';
 import v1Routes from './api/v1/routes';
 import { globalErrorHandler } from './api/v1/middlewares/error.middleware';
+import { apiLimiter } from './api/v1/middlewares/rate-limit.middleware';
+import { swaggerSpec } from './config/swagger';
+import config from './config/env';
 
 const app = express();
 
 // Middlewares
 app.use(helmet());
-app.use(cors());
+app.use(cors({ origin: config.cors.origin === '*' ? '*' : config.cors.origin.split(',').map(o => o.trim()) }));
 app.use(express.json());
 
-// Rate Limiting
-const limiter = rateLimit({
-    windowMs: 15 * 60 * 1000, // 15 minutes
-    max: 100, // limit each IP to 100 requests per windowMs
-});
-app.use(limiter);
+// Rate limiting (Redis-backed — see rate-limit.middleware.ts for why)
+app.use(apiLimiter);
+
+// API Docs
+app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec));
 
 // Routes
 app.use('/api/v1', v1Routes);

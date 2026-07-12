@@ -2,6 +2,7 @@ import { Entity, Column, ManyToOne, JoinColumn, OneToMany } from 'typeorm';
 import { BaseEntity } from './BaseEntity';
 import { User } from './User';
 import { OrderItem } from './OrderItem';
+import { decimalTransformer } from './transformers';
 
 
 export enum OrderStatus {
@@ -21,7 +22,7 @@ export class Order extends BaseEntity {
     @Column()
     user_id!: string;
 
-    @Column({ type: 'decimal', precision: 20, scale: 2 })
+    @Column({ type: 'decimal', precision: 20, scale: 2, transformer: decimalTransformer })
     total_amount!: number;
 
     @Column({ type: 'enum', enum: OrderStatus, default: OrderStatus.PENDING })

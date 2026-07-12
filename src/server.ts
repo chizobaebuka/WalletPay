@@ -7,7 +7,7 @@ import { LoggerService } from './services/logger';
 import { WebSocketService } from './services/websocket/websocket.service';
 import { startWorkers } from './jobs/workers';
 
-const PORT = config.PORT;
+const PORT = config.port;
 
 const server = http.createServer(app);
 

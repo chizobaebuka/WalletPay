@@ -20,6 +20,23 @@ export interface FundWalletDto {
  * @swagger
  * components:
  *   schemas:
+ *     VerifyFundQueryDto:
+ *       type: object
+ *       required:
+ *         - reference
+ *       properties:
+ *         reference:
+ *           type: string
+ *           description: The Paystack transaction reference returned by /wallet/fund/initialize
+ */
+export interface VerifyFundQueryDto {
+    reference: string;
+}
+
+/**
+ * @swagger
+ * components:
+ *   schemas:
  *     TransferDto:
  *       type: object
  *       required:

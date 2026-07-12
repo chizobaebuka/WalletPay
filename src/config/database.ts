@@ -2,8 +2,8 @@ import { LoggerService } from "@/services/logger";
 import config from "./env";
 import typeorm from "../database/connections/typeorm";
 
-const { NODE_ENV, DATABASE_SCHEMA } = config;
-const isTestEnv = NODE_ENV === "test";
+const { nodeEnv, db: { schema: DATABASE_SCHEMA } } = config;
+const isTestEnv = nodeEnv === "test";
 
 if (isTestEnv) {
     LoggerService.info("Test environment detected — skipping TypeORM init and migrations.");
@@ -31,7 +31,7 @@ if (isTestEnv) {
                 }
             }
 
-            if (NODE_ENV === "development") {
+            if (nodeEnv === "development") {
                 LoggerService.info("Running synchronize (dev only)...");
                 await typeorm.synchronize().catch((e) => {
                     LoggerService.error("Failed to synchronize:", e);

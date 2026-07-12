@@ -22,6 +22,9 @@ export const WalletSchemas = {
     fund: Joi.object({
         amount: positiveNumberSchema(Joi, "amount"),
     }),
+    verifyFund: Joi.object({
+        reference: stringSchema(Joi, "reference").required(),
+    }),
     transfer: Joi.object({
         toUserId: uuidSchema(Joi, "toUserId"),
         amount: positiveNumberSchema(Joi, "amount"),

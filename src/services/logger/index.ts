@@ -1,10 +1,8 @@
 import winston from 'winston';
 import config from '../../config/env';
 
-const { NODE_ENV } = config;
-
 export const LoggerService = winston.createLogger({
-    level: NODE_ENV === 'development' ? 'debug' : 'info',
+    level: config.nodeEnv === 'development' ? 'debug' : 'info',
     format: winston.format.combine(
         winston.format.timestamp(),
         winston.format.json()
